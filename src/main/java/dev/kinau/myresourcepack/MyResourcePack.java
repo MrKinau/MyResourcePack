@@ -40,12 +40,12 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -109,18 +109,29 @@ public class MyResourcePack implements ModInitializer {
                 if (!hasServerPack) return;
                 String currentServer = getCurrentServer();
                 if (currentServer == null) return;
+                List<AbstractWidget> buttons = Screens.getWidgets(screen);
+                Optional<AbstractWidget> optDoneButton = buttons.stream()
+                        .filter(abstractWidget -> abstractWidget.getMessage().getContents() instanceof TranslatableContents translatableContents && translatableContents.getKey().equals("gui.done"))
+                        .findFirst();
+                if (optDoneButton.isEmpty()) return;
+                AbstractWidget doneButton = optDoneButton.get();
 
                 ServerSettings settings = packSettings.getConfigData().getSettings(currentServer);
 
-                List<AbstractWidget> buttons = Screens.getWidgets(screen);
+                Component switchButtonComponent = Component.translatable("enable_resource_blocking");
+                int switchButtonWidth = 60 + 4 + minecraft.font.width(switchButtonComponent);
 
-                ConfigButton configButton = new ConfigButton(scaledWidth - 20 - 5, scaledHeight - 20 - 6, 20, 20, !settings.overrideTextures()) {
+                int switchButtonX = doneButton.getX() + doneButton.getWidth() + 4;
+                int configButtonX = switchButtonX + switchButtonWidth + 4;
+                int switchAndConfigButtonY = scaledHeight - 20 - 6;
+                ConfigButton configButton = new ConfigButton(configButtonX, switchAndConfigButtonY, 20, 20, !settings.overrideTextures()) {
                     @Override
-                    public void onPress(@NonNull InputWithModifiers inputWithModifiers) {
+                    public void onPress(InputWithModifiers inputWithModifiers) {
                         pressConfigButton(minecraft);
                     }
                 };
-                Switch switchButton = (Switch) createToggle(minecraft, scaledWidth, settings, scaledHeight - 20 - 6, overrideTextures -> {
+
+                Switch switchButton = (Switch) createToggle(minecraft, settings, switchButtonX, switchAndConfigButtonY, switchButtonWidth, switchButtonComponent, overrideTextures -> {
                     configButton.active = !overrideTextures;
                 }, true);
 
@@ -130,13 +141,18 @@ public class MyResourcePack implements ModInitializer {
                     buttons.removeIf(abstractWidget -> abstractWidget instanceof Switch);
                     buttons.add(switchButton);
 
+                    int left = (scaledWidth / 2) - 4 - 4 - 20 - 4 - switchButtonWidth - 4;
+                    doneButton.setWidth(Math.clamp(left, 64, 150));
+                    doneButton.setX((scaledWidth / 2) + 4);
+
+                    int newSwitchButtonX = doneButton.getX() + doneButton.getWidth() + 4;
+                    switchButton.setX(newSwitchButtonX);
+                    configButton.setX(newSwitchButtonX + switchButtonWidth + 4);
+
                     buttons.forEach(abstractWidget -> {
                         if (abstractWidget instanceof Button button) {
-                            if (button.getMessage().getContents() instanceof TranslatableContents translatableContents && translatableContents.getKey().equals("gui.done")) {
-                                button.setX(scaledWidth / 2 - 50);
-                                button.setWidth(Math.max(65, switchButton.getX() - button.getX() - 5));
-                            } else if (button.getMessage().getContents() instanceof TranslatableContents translatableContents && translatableContents.getKey().equals("pack.openFolder")) {
-                                button.setX(scaledWidth / 2 - button.getWidth() - 50 - 5);
+                            if (button.getMessage().getContents() instanceof TranslatableContents translatableContents && translatableContents.getKey().equals("pack.openFolder")) {
+                                button.setX((scaledWidth / 2) - button.getWidth() - 4);
                             }
                         }
                     });
@@ -158,12 +174,21 @@ public class MyResourcePack implements ModInitializer {
                 buttons.removeIf(abstractWidget -> (abstractWidget instanceof Checkbox checkbox && checkbox.getMessage().getContents() instanceof TranslatableContents cbContents && cbContents.getKey().equals("override_textures_button")) ||
                         (abstractWidget instanceof Button button && button.getMessage().getContents() instanceof TranslatableContents buttonContents && buttonContents.getKey().equals("ignore_resource_pack")));
                 buttons.forEach(abstractWidget -> {
-                    abstractWidget.setPosition(abstractWidget.getX(), abstractWidget.getY() + 15);
+                    if (!(abstractWidget instanceof Button)) return;
+                    abstractWidget.setY(abstractWidget.getY() + 15);
                 });
+                Optional<AbstractWidget> optProceedButton = buttons.stream()
+                        .filter(abstractWidget -> abstractWidget.getMessage().getContents() instanceof TranslatableContents buttonContents && buttonContents.getKey().equals("gui.proceed"))
+                        .findFirst();
+                if (optProceedButton.isEmpty()) return;
 
-                int y = screen.children().getFirst().getRectangle().position().y() - 30;
+                int y = optProceedButton.get().getRectangle().position().y() - 30;
 
-                AbstractButton checkbox = createToggle(client, scaledWidth, settings, y, _ -> {}, false);
+                Component component = Component.translatable("override_textures_button");
+                int width = 20 + 4 + Minecraft.getInstance().font.width(component);
+                int x = (scaledWidth / 2) - (width / 2);
+
+                AbstractButton checkbox = createToggle(client, settings, x, y, width, component, _ -> {}, false);
                 buttons.add(checkbox);
 
                 if (required) {
@@ -205,7 +230,7 @@ public class MyResourcePack implements ModInitializer {
     }
 
     @NotNull
-    private AbstractButton createToggle(Minecraft minecraft, int scaledWidth, ServerSettings settings, int y, Consumer<Boolean> callBack, boolean reloadResources) {
+    private AbstractButton createToggle(Minecraft minecraft, ServerSettings settings, int x, int y, int width, Component component, Consumer<Boolean> callBack, boolean reloadResources) {
         int height = 20;
         Consumer<Boolean> onPress = (pressed) -> {
             settings.overrideTextures(pressed);
@@ -213,23 +238,15 @@ public class MyResourcePack implements ModInitializer {
             if (reloadResources)
                 MyResourcePack.this.reloadResources = !MyResourcePack.this.reloadResources;
         };
-        Component component = reloadResources
-                ? Component.translatable("enable_resource_blocking")
-                : Component.translatable("override_textures_button");
-        int width = reloadResources
-                ? 60 + 4 + minecraft.font.width(component)
-                : 20 + 4 + minecraft.font.width(component);
-        return reloadResources
-                ? new Switch(scaledWidth - width - 24 - 5, y, width, height, component, !settings.overrideTextures()) {
+        return reloadResources ? new Switch(x, y, width, height, component, !settings.overrideTextures()) {
             @Override
             public void onPress(InputWithModifiers inputWithModifiers) {
                 super.onPress(inputWithModifiers);
                 callBack.accept(!enabled());
                 onPress.accept(!enabled());
             }
-        }
-                : Checkbox.builder(component, minecraft.font)
-                .pos(scaledWidth / 2 - (width / 2), y)
+        } : Checkbox.builder(component, minecraft.font)
+                .pos(x, y)
                 .selected(settings.overrideTextures())
                 .onValueChange((_, selected) -> {
                     callBack.accept(selected);

@@ -4,13 +4,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import org.jspecify.annotations.NonNull;
 
 @Getter
 @Setter
@@ -32,13 +31,13 @@ public abstract class ConfigButton extends AbstractButton {
 
     private Identifier getResource() {
         if (isActive())
-            return isHoveredOrFocused() ? CONFIG_HIGHLIGHTED_SPRITE : CONFIG_SPRITE;
+            return isHighlighted() ? CONFIG_HIGHLIGHTED_SPRITE : CONFIG_SPRITE;
         return CONFIG_DISABLED_SPRITE;
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         Identifier resource = getResource();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, resource, this.getX(), this.getY(), this.width, this.height, ARGB.white(this.alpha));
+        graphics.blitSprite(GuiPipeline.TEXTURED, resource, this.getX(), this.getY(), this.width, this.height, ARGB.white(this.alpha));
     }
 }

@@ -40,7 +40,7 @@ public abstract class FilePackResourcesMixin implements PackResourceExpander {
 	@Shadow
 	protected abstract String addPrefix(String string);
 
-	@Inject(method = "getResource*", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;", at = @At("HEAD"), cancellable = true)
 	private void onGetResource(PackType packType, Identifier identifier, CallbackInfoReturnable<IoSupplier<InputStream>> cir) {
 		if (!ResourceBlockingUtils.isBlockingEnabled()) return;
 		if (((FilePackResources)(Object)this).packId().startsWith("server/") && packType == PackType.CLIENT_RESOURCES) {

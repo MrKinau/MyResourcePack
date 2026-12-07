@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,12 +77,12 @@ public abstract class TreeViewEntry extends ContainerObjectSelectionList.Entry<T
         return children;
     }
 
-    protected abstract void renderElementContent(@NonNull GuiGraphicsExtractor graphics, int x, int y, int ox, int oy, boolean hovered, float alpha);
+    protected abstract void renderElementContent(final GuiGraphicsExtractor graphics, int x, int y, boolean hovered);
 
     @Override
-    public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+    public void extractContent(final GuiGraphicsExtractor graphics, boolean hovered) {
         int x = getContentX();
         int y = getContentY();
-        renderElementContent(graphics, x, y, mouseX, mouseY, hovered, a);
+        renderElementContent(graphics, x, y, hovered);
     }
 }

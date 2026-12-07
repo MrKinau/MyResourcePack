@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.InputWithModifiers;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,19 +94,19 @@ public class TreeViewDirectoryEntry extends TreeViewEntry {
     }
 
     @Override
-    protected void renderElementContent(@NonNull GuiGraphicsExtractor graphics, int x, int y, int ox, int oy, boolean hovered, float alpha) {
+    protected void renderElementContent(final GuiGraphicsExtractor graphics, int x, int y, boolean hovered) {
         expandButton.setX(x + getRenderDepth());
         expandButton.setY(y);
-        expandButton.extractRenderState(graphics, ox, oy, alpha);
+        expandButton.extractRenderState(graphics);
 
         actionbox.setX(x + getRenderDepth() + 20);
         actionbox.setY(y);
-        actionbox.extractRenderState(graphics, ox, oy, alpha);
+        actionbox.extractRenderState(graphics);
 
         if (expanded) {
             y += 20;
             for (TreeViewEntry directChild : directChildren) {
-                directChild.renderElementContent(graphics, x, y, ox, oy, hovered, alpha);
+                directChild.renderElementContent(graphics, x, y, hovered);
                 y += directChild.getHeight();
             }
         }

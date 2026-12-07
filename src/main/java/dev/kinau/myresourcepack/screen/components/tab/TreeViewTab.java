@@ -4,7 +4,6 @@ import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.network.chat.Component;
 
 import java.util.function.IntSupplier;
 
@@ -15,8 +14,7 @@ public class TreeViewTab extends GridLayoutTab {
 
     protected final AbstractSelectionList<?> child;
 
-    public TreeViewTab(Component title, AbstractSelectionList<?> child, IntSupplier parentWidth, HeaderAndFooterLayout parentLayout) {
-        super(title);
+    public TreeViewTab(AbstractSelectionList<?> child, IntSupplier parentWidth, HeaderAndFooterLayout parentLayout) {
         this.parentWidth = parentWidth;
         this.parentLayout = parentLayout;
         this.child = child;

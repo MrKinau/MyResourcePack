@@ -8,6 +8,7 @@ import dev.kinau.myresourcepack.screen.components.tab.TreeViewTab;
 import dev.kinau.myresourcepack.screen.components.treeview.TreeView;
 import dev.kinau.myresourcepack.utils.ResourceBlockingUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.TabManager;
@@ -15,12 +16,10 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 
@@ -53,7 +52,6 @@ public class ResourceSelectionScreen extends Screen {
 
     private TreeViewTab createTab(ResourceTab tab, ResourceDirectory rootDirectory) {
         return new TreeViewTab(
-                tab.getTitle(),
                 new TreeView(minecraft, width, layout, tab, rootDirectory),
                 () -> width,
                 layout
@@ -126,10 +124,9 @@ public class ResourceSelectionScreen extends Screen {
         this.prevAdditionalDirectory = additionalDirectory.clone();
 
         this.tabNavigationBar = MenuTabBar.builder(tabManager, width)
-                .addTabs(
-                        createTab(ResourceTab.OVERRIDE, overriddenDirectory),
-                        createTab(ResourceTab.ADDITION, additionalDirectory)
-                ).build();
+                .addTab(ResourceTab.OVERRIDE.getTitle(), createTab(ResourceTab.OVERRIDE, overriddenDirectory))
+                .addTab(ResourceTab.ADDITION.getTitle(), createTab(ResourceTab.ADDITION, additionalDirectory))
+                .build();
         addRenderableWidget(tabNavigationBar);
 
         LinearLayout footerLayout = layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -167,14 +164,14 @@ public class ResourceSelectionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - this.layout.getFooterHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - this.layout.getFooterHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
     }
 
     @Override
-    protected void extractMenuBackground(@NonNull GuiGraphicsExtractor graphics) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
+    protected void extractMenuBackground(final GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
         this.extractMenuBackground(graphics, 0, this.layout.getHeaderHeight(), this.width, this.height);
     }
 }

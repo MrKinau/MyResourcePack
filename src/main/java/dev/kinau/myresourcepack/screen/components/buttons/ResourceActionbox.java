@@ -5,17 +5,16 @@ import dev.kinau.myresourcepack.config.ResourceTab;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
 
@@ -81,20 +80,20 @@ public class ResourceActionbox extends AbstractButton {
 
     private Identifier getResource() {
         if (action == null)
-            return isHoveredOrFocused() ? CHECKBOX_UNKNOWN_HIGHLIGHTED_SPRITE : CHECKBOX_UNKNOWN_SPRITE;
+            return isHighlighted() ? CHECKBOX_UNKNOWN_HIGHLIGHTED_SPRITE : CHECKBOX_UNKNOWN_SPRITE;
         return switch (action) {
-            case PASS -> isHoveredOrFocused() ? CHECKBOX_PASS_HIGHLIGHTED_SPRITE : CHECKBOX_PASS_SPRITE;
-            case MERGE -> isHoveredOrFocused() ? CHECKBOX_MERGE_HIGHLIGHTED_SPRITE : CHECKBOX_MERGE_SPRITE;
-            default -> isHoveredOrFocused() ? CHECKBOX_BLOCK_HIGHLIGHTED_SPRITE : CHECKBOX_BLOCK_SPRITE;
+            case PASS -> isHighlighted() ? CHECKBOX_PASS_HIGHLIGHTED_SPRITE : CHECKBOX_PASS_SPRITE;
+            case MERGE -> isHighlighted() ? CHECKBOX_MERGE_HIGHLIGHTED_SPRITE : CHECKBOX_MERGE_SPRITE;
+            default -> isHighlighted() ? CHECKBOX_BLOCK_HIGHLIGHTED_SPRITE : CHECKBOX_BLOCK_SPRITE;
         };
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
         Identifier resource = getResource();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, resource, this.getX(), this.getY(), this.width, this.height, ARGB.white(this.alpha));
+        graphics.blitSprite(GuiPipeline.TEXTURED, resource, this.getX(), this.getY(), this.width, this.height, ARGB.white(this.alpha));
         graphics.text(font, this.getMessage(), this.getX() + this.width + 4, this.getY() + (this.height - 8) / 2, TEXT_COLOR | Mth.ceil(this.alpha * 255.0f) << 24);
     }
 

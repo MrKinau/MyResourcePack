@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 @Getter
 public class TreeView extends ContainerObjectSelectionList<TreeViewEntry> {
@@ -50,8 +49,8 @@ public class TreeView extends ContainerObjectSelectionList<TreeViewEntry> {
     }
 
     @Override
-    protected void extractListBackground(@NonNull GuiGraphicsExtractor graphics) {}
+    protected void extractListBackground(final GuiGraphicsExtractor graphics) {}
 
     @Override
-    protected void extractListSeparators(@NonNull GuiGraphicsExtractor graphics) {}
+    protected void extractListSeparators(final GuiGraphicsExtractor graphics) {}
 }
